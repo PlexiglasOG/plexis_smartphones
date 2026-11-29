@@ -32,6 +32,44 @@ object PlexisSmartphonesDataComponents {
             .build()
     )
 
+    val LAST_CHARGE_DRAIN_TICK = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        PlexisSmartphones.id("phone_last_charge_drain_tick"),
+        DataComponentType.builder<Long>()
+            .persistent(Codec.LONG)
+            .networkSynchronized(ByteBufCodecs.LONG)
+            .build()
+    )
+
+    val PHONE_TURNED_OFF_TICK = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        PlexisSmartphones.id("phone_turned_off_tick"),
+        DataComponentType.builder<Long>()
+            .persistent(Codec.LONG)
+            .networkSynchronized(ByteBufCodecs.LONG)
+            .build()
+    )
+
+    @JvmStatic
+    val PHONE_OUT_OF_CHARGE = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        PlexisSmartphones.id("phone_out_of_charge"),
+        DataComponentType.builder<Boolean>()
+            .persistent(Codec.BOOL)
+            .networkSynchronized(ByteBufCodecs.BOOL)
+            .build()
+    )
+
+    @JvmStatic
+    val CHARGE_DURATION_TICK = Registry.register(
+        BuiltInRegistries.DATA_COMPONENT_TYPE,
+        PlexisSmartphones.id("phone_charge_duration_per_tick"),
+        DataComponentType.builder<Int>()
+            .persistent(Codec.INT)
+            .networkSynchronized(ByteBufCodecs.INT)
+            .build()
+    )
+
     fun registerDataComponents() {
         LOGGER.info("Registering Data Components for $MOD_ID")
     }
