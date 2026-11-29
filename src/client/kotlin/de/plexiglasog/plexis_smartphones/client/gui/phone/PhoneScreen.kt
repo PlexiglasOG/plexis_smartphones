@@ -50,7 +50,20 @@ open class PhoneScreen(
     }
 
     override fun extractLabels(graphics: GuiGraphicsExtractor, xm: Int, ym: Int) {
+        val profileUUIDString = this.menu.profile.profileId.toString()
+
         //Overriden so "Inventory" Label is not drawn
-        // Do nothing yet
+        // Maybe keep the Title, did not decide yet (TODO)
+        //graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false)
+
+        // Debug display Profile UUID
+        graphics.text(
+            this.font,
+            profileUUIDString,
+            (IMAGE_WIDTH / 2) - (this.font.width(profileUUIDString) / 4),
+            -30,
+            0xFFFFFFFF.toInt(),
+            false
+        )
     }
 }

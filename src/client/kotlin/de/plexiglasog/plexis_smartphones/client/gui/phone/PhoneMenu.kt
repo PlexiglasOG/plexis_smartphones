@@ -1,7 +1,7 @@
 package de.plexiglasog.plexis_smartphones.client.gui.phone
 
 import de.plexiglasog.plexis_smartphones.client.gui.PHONE_MENU
-import net.minecraft.core.BlockPos
+import de.plexiglasog.plexis_smartphones.client.util.phone.ClientPhoneProfile
 import net.minecraft.world.Container
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack
 class PhoneMenu(
     containerId: Int,
     inv: Inventory,
-    blockPos: BlockPos
+    val profile: ClientPhoneProfile
 ) : AbstractContainerMenu(PHONE_MENU, containerId) {
     //Initialize field from constructor
     val inventory: Container = inv
