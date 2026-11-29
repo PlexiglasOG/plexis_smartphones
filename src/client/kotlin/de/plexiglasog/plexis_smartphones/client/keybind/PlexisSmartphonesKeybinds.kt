@@ -6,7 +6,7 @@ import de.plexiglasog.plexis_smartphones.PlexisSmartphones.LOGGER
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones.MOD_ID
 import de.plexiglasog.plexis_smartphones.client.gui.phone.PhoneMenu
 import de.plexiglasog.plexis_smartphones.client.gui.phone.PhoneScreen
-import de.plexiglasog.plexis_smartphones.client.util.phone.ClientPhoneProfile
+import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
@@ -52,7 +52,7 @@ private fun registerClientTickEvents() {
                     PhoneMenu(
                         0,
                         player.inventory,
-                        ClientPhoneProfile.empty()
+                        PhoneProfile.empty()
                     ),
                     player.inventory,
                     Component.empty()

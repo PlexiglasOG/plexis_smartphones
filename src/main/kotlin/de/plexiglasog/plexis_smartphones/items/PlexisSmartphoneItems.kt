@@ -2,6 +2,7 @@ package de.plexiglasog.plexis_smartphones.items
 
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones.LOGGER
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones.MOD_ID
+import de.plexiglasog.plexis_smartphones.items.phone.PhoneItem
 import de.plexiglasog.plexis_smartphones.util.IdUtils
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
@@ -11,12 +12,16 @@ import java.util.function.Function
 
 
 val debugPhone = registerItem(
-    IdUtils.createItemResourceKey("debug_phone"),
-    ::Item,
+    IdUtils.createItemResourceKey("plex_phone"),
+    ::PhoneItem,
     Item.Properties()
 )
 
-fun registerItem(itemKey: ResourceKey<Item>, itemFactory: Function<Item.Properties, Item>, settings : Item.Properties) : Item {
+fun registerItem(
+    itemKey: ResourceKey<Item>,
+    itemFactory: Function<Item.Properties, Item>,
+    settings: Item.Properties
+): Item {
     val item = itemFactory.apply(settings.setId(itemKey))
     Registry.register(BuiltInRegistries.ITEM, itemKey, item)
     return item;

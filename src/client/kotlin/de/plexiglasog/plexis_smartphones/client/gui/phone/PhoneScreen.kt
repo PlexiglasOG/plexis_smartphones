@@ -1,11 +1,13 @@
 package de.plexiglasog.plexis_smartphones.client.gui.phone
 
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones
+import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.entity.player.Player
 
 
 open class PhoneScreen(
@@ -65,5 +67,20 @@ open class PhoneScreen(
             0xFFFFFFFF.toInt(),
             false
         )
+    }
+
+    companion object {
+        @JvmStatic
+        fun fromProfile(profile: PhoneProfile, player: Player): PhoneScreen {
+            return PhoneScreen(
+                PhoneMenu(
+                    0,
+                    player.inventory,
+                    profile
+                ),
+                player.inventory,
+                Component.empty()
+            )
+        }
     }
 }
