@@ -1,6 +1,7 @@
 package de.plexiglasog.plexis_smartphones.mixin;
 
-import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents;
+import de.plexiglasog.plexis_smartphones.items.phone.PhoneItem;
+import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -13,8 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ServerPlayerMixin {
     @Inject(at = @At("HEAD"), method = "openItemGui")
     private void accessServerPhoneGui(ItemStack itemStack, InteractionHand hand, CallbackInfo info) {
-        if (itemStack.has(PlexisSmartphonesDataComponents.getPHONE_PROFILE())) {
-            IO.println("Test Test Test");
+        if (itemStack.getItem() instanceof PhoneItem) {
+            ServerPlayer player = (ServerPlayer) (Object) this;
+            PhoneProfile profile = PhoneItem.phoneProfile(itemStack, player);
         }
     }
 }

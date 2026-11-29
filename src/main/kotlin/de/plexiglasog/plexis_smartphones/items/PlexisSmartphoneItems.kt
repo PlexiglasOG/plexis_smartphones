@@ -11,13 +11,13 @@ import net.minecraft.world.item.Item
 import java.util.function.Function
 
 
-val debugPhone = registerItem(
+val DEBUG_PHONE = registerItem(
     IdUtils.createItemResourceKey("plex_phone"),
     ::PhoneItem,
     Item.Properties()
 )
 
-fun registerItem(
+private fun registerItem(
     itemKey: ResourceKey<Item>,
     itemFactory: Function<Item.Properties, Item>,
     settings: Item.Properties

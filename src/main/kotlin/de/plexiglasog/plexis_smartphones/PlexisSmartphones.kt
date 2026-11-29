@@ -2,6 +2,7 @@ package de.plexiglasog.plexis_smartphones
 
 import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents
 import de.plexiglasog.plexis_smartphones.items.initializeItems
+import de.plexiglasog.plexis_smartphones.statistics.initializeStats
 import net.fabricmc.api.ModInitializer
 import net.minecraft.resources.Identifier
 import org.slf4j.Logger
@@ -18,6 +19,7 @@ object PlexisSmartphones : ModInitializer {
         // Proceed with mild caution.
         PlexisSmartphonesDataComponents.registerDataComponents()
         initializeItems()
+        initializeStats()
 
         LOGGER.info("Loaded Plexi's Smartphones :)")
     }

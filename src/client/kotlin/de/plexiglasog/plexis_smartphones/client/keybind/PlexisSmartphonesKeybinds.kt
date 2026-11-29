@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones.LOGGER
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones.MOD_ID
-import de.plexiglasog.plexis_smartphones.client.gui.phone.PhoneMenu
 import de.plexiglasog.plexis_smartphones.client.gui.phone.PhoneScreen
 import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
@@ -43,18 +42,12 @@ private fun registerClientTickEvents() {
         }
         // If we can open GUI
         while (DEBUG_GUI_KEYBIND.consumeClick()) {
-            val player = it.player ?: continue
-
             if (it.gui.screen() != null) continue
 
             it.gui.setScreen(
                 PhoneScreen(
-                    PhoneMenu(
-                        0,
-                        player.inventory,
-                        PhoneProfile.empty()
-                    ),
-                    player.inventory,
+                    PhoneProfile.empty(),
+                    0xFFE20074.toInt(),
                     Component.empty()
                 )
             )
