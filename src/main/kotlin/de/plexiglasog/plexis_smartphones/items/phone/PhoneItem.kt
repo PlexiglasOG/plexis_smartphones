@@ -72,14 +72,13 @@ class PhoneItem : Item {
             itemStack.set(LAST_CHARGE_DRAIN_TICK, currentTick)
             val damageToApply = (elapsedTicks / duration).toInt()
             if (itemStack.maxDamage - (damageToApply + itemStack.damageValue) < 1) {
-                itemStack.damageValue = 1;
+                itemStack.damageValue = itemStack.maxDamage;
                 itemStack.set(PHONE_ON_OFF, false)
                 itemStack.set(PHONE_OUT_OF_CHARGE, true)
             } else {
                 itemStack.damageValue += damageToApply
             }
         }
-
     }
 
     private fun turnOn(itemStack: ItemStack, level: Level) {

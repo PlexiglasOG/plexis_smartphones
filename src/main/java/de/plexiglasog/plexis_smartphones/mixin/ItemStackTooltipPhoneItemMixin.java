@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.function.Consumer;
 
 @Mixin(ItemStack.class)
-public abstract class ItemStackTooltipMixin {
+public abstract class ItemStackTooltipPhoneItemMixin {
 
     @Shadow
     public abstract Item getItem();
@@ -43,7 +43,7 @@ public abstract class ItemStackTooltipMixin {
         if (this.getItem() instanceof PhoneItem) {
             if (original.call(instance) && display.shows(DataComponents.DAMAGE)) {
                 builder.accept(
-                        Component.translatable("plexis_smartphones.phone_charge", new Object[]{this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()})
+                        Component.translatable("tooltip.plexis_smartphones.phone_charge", new Object[]{this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()})
                 );
             }
             // Return false so vanilla skips its own `builder.accept(Component.translatable("item.durability", ...))`

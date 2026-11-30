@@ -4,5 +4,6 @@
   "item.plexis_smartphones.plex_phone": "Plex Phone",
   "stat.plexis_smartphones.phones_created": "Phones Created",
   "stat.plexis_smartphones.phone_opened": "Phone Opened",
-  "plexis_smartphones.phone_charge": "Charge: %s / %s"
+  "tooltip.plexis_smartphones.out_of_charge": "Out of charge",
+  "tooltip.plexis_smartphones.phone_charge": "Charge: %s / %s"
 }

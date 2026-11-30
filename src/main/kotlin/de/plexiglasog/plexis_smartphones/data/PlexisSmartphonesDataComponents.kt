@@ -32,6 +32,7 @@ object PlexisSmartphonesDataComponents {
             .build()
     )
 
+    @JvmStatic
     val LAST_CHARGE_DRAIN_TICK = Registry.register(
         BuiltInRegistries.DATA_COMPONENT_TYPE,
         PlexisSmartphones.id("phone_last_charge_drain_tick"),
