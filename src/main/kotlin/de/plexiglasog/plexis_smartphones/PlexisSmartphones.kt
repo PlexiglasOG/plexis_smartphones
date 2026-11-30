@@ -2,6 +2,7 @@ package de.plexiglasog.plexis_smartphones
 
 import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents.registerDataComponents
 import de.plexiglasog.plexis_smartphones.items.initializeItems
+import de.plexiglasog.plexis_smartphones.networking.initializeNetworking
 import de.plexiglasog.plexis_smartphones.statistics.initializeStats
 import net.fabricmc.api.ModInitializer
 import net.minecraft.resources.Identifier
@@ -18,6 +19,7 @@ object PlexisSmartphones : ModInitializer {
         // However, some things (like resources) may still be uninitialized.
         // Proceed with mild caution.
         registerDataComponents()
+        initializeNetworking()
         initializeItems()
         initializeStats()
 

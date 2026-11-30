@@ -3,6 +3,7 @@ package de.plexiglasog.plexis_smartphones.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import de.plexiglasog.plexis_smartphones.PlexisSmartphones;
 import de.plexiglasog.plexis_smartphones.items.phone.PhoneItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -43,7 +44,7 @@ public abstract class ItemStackTooltipPhoneItemMixin {
         if (this.getItem() instanceof PhoneItem) {
             if (original.call(instance) && display.shows(DataComponents.DAMAGE)) {
                 builder.accept(
-                        Component.translatable("tooltip.plexis_smartphones.phone_charge", new Object[]{this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()})
+                        Component.translatable("tooltip." + PlexisSmartphones.MOD_ID + ".phone_charge", new Object[]{this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()})
                 );
             }
             // Return false so vanilla skips its own `builder.accept(Component.translatable("item.durability", ...))`

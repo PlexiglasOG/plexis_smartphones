@@ -18,7 +18,7 @@ object PlexisSmartphonesClient : ClientModInitializer {
             val outOfCharge = stack.get(PlexisSmartphonesDataComponents.PHONE_OUT_OF_CHARGE)
             if ((outOfCharge != null) && outOfCharge) {
                 components.add(
-                    Component.translatable("tooltip.plexis_smartphones.out_of_charge").withColor(TextColor.DARK_RED)
+                    Component.translatable("tooltip.$MOD_ID.out_of_charge").withColor(TextColor.DARK_RED)
                 )
             }
         }

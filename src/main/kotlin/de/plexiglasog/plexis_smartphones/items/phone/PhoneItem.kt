@@ -7,9 +7,11 @@ import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents.PH
 import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents.PHONE_OUT_OF_CHARGE
 import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents.PHONE_PROFILE
 import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents.PHONE_TURNED_OFF_TICK
+import de.plexiglasog.plexis_smartphones.networking.payload.PhoneOnOffPacketPayload
 import de.plexiglasog.plexis_smartphones.statistics.PHONES_CREATED
 import de.plexiglasog.plexis_smartphones.statistics.PHONE_OPENED
 import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.minecraft.core.component.DataComponents
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
@@ -79,23 +81,6 @@ class PhoneItem : Item {
         }
     }
 
-    private fun turnOn(itemStack: ItemStack, level: Level) {
-        if (itemStack.get(PHONE_OUT_OF_CHARGE) == true) return
-
-        itemStack.set(PHONE_ON_OFF, true)
-        //Init our timer
-        if (!itemStack.has(PHONE_TURNED_OFF_TICK)) {
-            itemStack.set(LAST_CHARGE_DRAIN_TICK, level.gameTime)
-        }
-    }
-
-    private fun turnOff(itemStack: ItemStack, level: Level) {
-        if (itemStack.get(PHONE_OUT_OF_CHARGE) == true) return
-
-        itemStack.set(PHONE_ON_OFF, false)
-        itemStack.set(PHONE_TURNED_OFF_TICK, level.gameTime)
-    }
-
     companion object {
         @JvmStatic
         fun phoneProfile(stack: ItemStack, player: Player?): PhoneProfile {
@@ -115,5 +100,42 @@ class PhoneItem : Item {
                 }
             }
         }
+
+        @JvmStatic
+        fun turnOn(itemStack: ItemStack, level: Level) {
+            if (itemStack.get(PHONE_OUT_OF_CHARGE) == true) return
+
+            itemStack.set(PHONE_ON_OFF, true)
+            //Init our timer (No turned off tick = never turned on before!)
+            if (!itemStack.has(PHONE_TURNED_OFF_TICK)) {
+                itemStack.set(LAST_CHARGE_DRAIN_TICK, level.gameTime)
+            }
+            // Additional Sync to Server if we are on client
+            if (level.isClientSide) {
+                ClientPlayNetworking.send(PhoneOnOffPacketPayload(true, itemStack, level.gameTime))
+            }
+        }
+
+        @JvmStatic
+        fun turnOff(itemStack: ItemStack, level: Level) {
+            if (itemStack.get(PHONE_OUT_OF_CHARGE) == true) return
+
+            itemStack.set(PHONE_ON_OFF, false)
+            itemStack.set(PHONE_TURNED_OFF_TICK, level.gameTime)
+            // Additionally Sync to server
+            if (level.isClientSide) {
+                ClientPlayNetworking.send(PhoneOnOffPacketPayload(false, itemStack, level.gameTime))
+            }
+        }
     }
+}
+
+//Syntactic sugar extension functions
+//Checks if item is a phone and returns null if it is not a phone, else return true if on, false if not.
+fun ItemStack.isPhoneOn(): Boolean? {
+    if (this.item is PhoneItem) {
+        //If it is phone but SOMEHOW it is null (which should not happen), return false to init anyway
+        return this[PHONE_ON_OFF] ?: false
+    }
+    return null
 }

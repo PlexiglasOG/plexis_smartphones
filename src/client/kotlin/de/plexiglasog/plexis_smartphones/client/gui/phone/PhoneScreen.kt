@@ -1,21 +1,36 @@
 package de.plexiglasog.plexis_smartphones.client.gui.phone
 
 import de.plexiglasog.plexis_smartphones.PlexisSmartphones
+import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents
+import de.plexiglasog.plexis_smartphones.items.phone.PhoneItem
 import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
-import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
 
 
 open class PhoneScreen(
-    val profile: PhoneProfile,
-    val phoneColor: Int,
+    val phoneItemStack: ItemStack,
     title: Component
 ) : Screen(title) {
+    init {
+        //PhoneScreen may not be initialized if it is not attached to a PhoneItem.
+        require(phoneItemStack.item is PhoneItem)
+    }
+
+    private val phoneColor: Int =
+    // Convert the Color, which is rbg, to ARGB with "bitwise and" and "bitwise or". The and is used for cleaning any Alpha values that sneaked in,
+        //the or to enforce a fully opaque color. Provide a defualt white color as a fallback
+        (0xFF000000.toInt() or ((phoneItemStack[DataComponents.DYED_COLOR]?.rgb ?: 0xFFFFFF) and 0x00FFFFFF.toInt()))
+
+    // Force a not-null check (!!), as we assume that a profile is already attached to the phone.
+    // Any "normal" way would force a phoneProfile() execution before opening the GUI.
+    private val profile: PhoneProfile = phoneItemStack[PlexisSmartphonesDataComponents.PHONE_PROFILE]!!
 
     // Default texture size
     // Keep it for simplicity!
@@ -50,16 +65,9 @@ open class PhoneScreen(
         val x = (this.width - phoneItemDisplayWidth) / 2
         val y = (this.height - phoneItemDisplayHeight) / 2
 
-        graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
-            PHONE_GUI_SCREEN_OFF_TEXTURE,
-            x, y,
-            0f, 0f,
-            phoneItemDisplayWidth, phoneItemDisplayHeight,
-            // Source cutout + Whole Texture
-            textureWidth, textureHeight,
-            textureWidth, textureHeight
-        )
+        renderScreen(graphics, x, y, phoneColor)
+        //Overlay corners to have the effect of a rounded screen.
+        //Makes GUI prettier and the screen rendering simpler
         graphics.blit(
             RenderPipelines.GUI_TEXTURED,
             PHONE_GUI_CORNERS_TEXTURE,
@@ -70,6 +78,24 @@ open class PhoneScreen(
             textureWidth, textureHeight,
             phoneColor
         )
+    }
+
+    private fun renderScreen(graphics: GuiGraphicsExtractor, x: Int, y: Int, phoneColor: Int) {
+        val phoneOn = phoneItemStack[PlexisSmartphonesDataComponents.PHONE_ON_OFF]!!
+        if (phoneOn) {
+            //TODO: Add on screen rendering
+        } else {
+            graphics.blit(
+                RenderPipelines.GUI_TEXTURED,
+                PHONE_GUI_SCREEN_OFF_TEXTURE,
+                x, y,
+                0f, 0f,
+                phoneItemDisplayWidth, phoneItemDisplayHeight,
+                // Source cutout + Whole Texture
+                textureWidth, textureHeight,
+                textureWidth, textureHeight
+            )
+        }
     }
 
     //Is rendered BEFORE the rest of extractBackgorund
@@ -100,10 +126,9 @@ open class PhoneScreen(
 
     companion object {
         @JvmStatic
-        fun fromProfile(profile: PhoneProfile, player: Player, phoneColor: Int): PhoneScreen {
+        fun fromItemStack(phoneItemStack: ItemStack): PhoneScreen {
             return PhoneScreen(
-                profile,
-                phoneColor,
+                phoneItemStack,
                 Component.empty()
             )
         }
