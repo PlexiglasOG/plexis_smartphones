@@ -48,8 +48,6 @@ class PhoneItem : Item {
         player.openItemGui(itemStack, hand);
         player.awardStat(Stats.ITEM_USED.get(this));
         player.awardStat(PHONE_OPENED)
-        //TODO: remove as debug
-        turnOn(itemStack, level)
         return InteractionResult.SUCCESS;
     }
 
