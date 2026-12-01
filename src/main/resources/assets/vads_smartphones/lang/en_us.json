@@ -1,0 +1,9 @@
+{
+  "key.category.vads_smartphones.vads_smartphones_keybind_category": "vad's Smartphones",
+  "key.vads_smartphones.debug_phone": "Debug Phone",
+  "item.vads_smartphones.plex_phone": "Plex Phone",
+  "stat.vads_smartphones.phones_created": "Phones Created",
+  "stat.vads_smartphones.phone_opened": "Phone Opened",
+  "tooltip.vads_smartphones.out_of_charge": "Out of charge",
+  "tooltip.vads_smartphones.phone_charge": "Charge: %s / %s"
+}

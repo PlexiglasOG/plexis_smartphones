@@ -1,51 +1,51 @@
 {
-	"schemaVersion": 1,
-	"id": "plexis_smartphones",
-	"version": "${version}",
-	"name": "Plexis Smartphones",
-	"description": "This is an example description! Tell everyone what your mod is about!",
-	"authors": [
-		"Me!"
-	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
-	"license": "MIT",
-	"icon": "assets/plexis_smartphones/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			{
-				"value": "de.plexiglasog.plexis_smartphones.PlexisSmartphones",
-				"adapter": "kotlin"
-			}
-		],
-		"client": [
-			{
-				"value": "de.plexiglasog.plexis_smartphones.client.PlexisSmartphonesClient",
-				"adapter": "kotlin"
-			}
-		],
-		"fabric-datagen": [
-			{
-				"value": "de.plexiglasog.plexis_smartphones.client.PlexisSmartphonesDataGenerator",
-				"adapter": "kotlin"
-			}
-		]
-	},
-	"mixins": [
-		"plexis_smartphones.mixins.json",
-		{
-			"config": "plexis_smartphones.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*",
-		"fabric-language-kotlin": "*"
-	}
+  "schemaVersion": 1,
+  "id": "vads_smartphones",
+  "version": "${version}",
+  "name": "Vad's Smartphones",
+  "description": "This is an example description! Tell everyone what your mod is about!",
+  "authors": [
+    "Me!"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "MIT",
+  "icon": "assets/vads_smartphones/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      {
+        "value": "de.kobyakov.vads_smartphones.VadsSmartphones",
+        "adapter": "kotlin"
+      }
+    ],
+    "client": [
+      {
+        "value": "de.kobyakov.vads_smartphones.client.VadsSmartphonesClient",
+        "adapter": "kotlin"
+      }
+    ],
+    "fabric-datagen": [
+      {
+        "value": "de.kobyakov.vads_smartphones.client.VadsSmartphonesDataGenerator",
+        "adapter": "kotlin"
+      }
+    ]
+  },
+  "mixins": [
+    "vads_smartphones.mixins.json",
+    {
+      "config": "vads_smartphones.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*"
+  }
 }

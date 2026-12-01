@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "debug_phone",
+  "result": {
+    "id": "vads_smartphones:plex_phone"
+  },
+  "target": "vads_smartphones:plex_phone"
+}

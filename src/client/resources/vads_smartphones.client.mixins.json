@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "de.kobyakov.vads_smartphones.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "LocalPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
