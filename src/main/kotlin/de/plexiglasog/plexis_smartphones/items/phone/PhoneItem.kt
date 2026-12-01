@@ -61,6 +61,7 @@ class PhoneItem : Item {
         val currentTick = level.gameTime
 
         val duration = itemStack.get(CHARGE_DURATION_TICK) ?: return
+        if (duration < 0) return
 
         val lastDrainTick = itemStack.get(LAST_CHARGE_DRAIN_TICK)
             ?: currentTick.also {
