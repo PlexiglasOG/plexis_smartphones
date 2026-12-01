@@ -114,6 +114,7 @@ class PhoneItem : Item {
             if (level.isClientSide) {
                 ClientPlayNetworking.send(PhoneOnOffPacketPayload(true, itemStack, level.gameTime))
             }
+            //
         }
 
         @JvmStatic
