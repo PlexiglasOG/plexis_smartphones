@@ -53,6 +53,16 @@ class PhoneItem : Item {
         return InteractionResult.SUCCESS;
     }
 
+    override fun allowComponentsUpdateAnimation(
+        player: Player,
+        hand: InteractionHand,
+        oldStack: ItemStack,
+        newStack: ItemStack
+    ): Boolean {
+        //We don't want this jitter to happen as we update the data constantly.
+        return false
+    }
+
     override fun inventoryTick(itemStack: ItemStack, level: ServerLevel, owner: Entity, slot: EquipmentSlot?) {
         super.inventoryTick(itemStack, level, owner, slot)
         if (level.isClientSide) return

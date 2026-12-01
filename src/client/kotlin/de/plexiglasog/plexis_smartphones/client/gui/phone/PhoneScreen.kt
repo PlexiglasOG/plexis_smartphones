@@ -4,10 +4,13 @@ import de.plexiglasog.plexis_smartphones.PlexisSmartphones
 import de.plexiglasog.plexis_smartphones.data.PlexisSmartphonesDataComponents
 import de.plexiglasog.plexis_smartphones.items.phone.PhoneItem
 import de.plexiglasog.plexis_smartphones.util.phone.PhoneProfile
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.components.Renderable
+import net.minecraft.client.gui.components.*
+import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -66,8 +69,38 @@ open class PhoneScreen(
         val y = (this.height - phoneItemDisplayHeight) / 2
 
         renderScreen(graphics, x, y, phoneColor)
+    }
+
+    //Is rendered BEFORE the rest of extractBackgorund
+    override fun extractTransparentBackground(graphics: GuiGraphicsExtractor) {
+        // get middle of screen
+        val x = (this.width - phoneItemBackgroundWidth) / 2
+        val y = (this.height - phoneItemBackgroundHeight) / 2
+        // Place the "Phone" bckground GUI texture
+        graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            PHONE_GUI_BACKGROUND_TEXTURE,
+            x, y,
+            0f, 0f,
+            phoneItemBackgroundWidth, phoneItemBackgroundHeight,
+            textureWidth, textureHeight,
+            phoneColor
+        )
+    }
+
+    override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
+        // TODO: Add Handling if inside a nested Layout / Widget
+        // For examlpe: isInsidePanel(event), custom implementation
+        return super.mouseClicked(event, doubleClick)
+    }
+
+    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
+        super.extractRenderState(graphics, mouseX, mouseY, a)
+
         //Overlay corners to have the effect of a rounded screen.
         //Makes GUI prettier and the screen rendering simpler
+        val x = (this.width - phoneItemDisplayWidth) / 2
+        val y = (this.height - phoneItemDisplayHeight) / 2
         graphics.blit(
             RenderPipelines.GUI_TEXTURED,
             PHONE_GUI_CORNERS_TEXTURE,
@@ -79,12 +112,94 @@ open class PhoneScreen(
             phoneColor
         )
     }
+    //TODO: Reimplement own version of Scrollable Widget for better customization.
+    // That will probably benefit me way more.
+    // Also:
+    // Write custom renderable widget that is just the image. For Instagram reels of course
+    // Keep the one nullable layout strategy
+
+    //Keep a reference to the scrollable widget (might help=
+    private var widgetInsideScrollableLayout: AbstractContainerWidget? = null
+
+    //TODO: Make configurable
+    //From ScrollableLayout.class
+    private val DEFAULT_SCROLLBAR_SPACING = 4
+
+    //From AbstractScrollArea
+    private val DEFAULT_SCROLLBAT_WIDTH = 6
+    private val scrollbarReserve = DEFAULT_SCROLLBAR_SPACING + DEFAULT_SCROLLBAT_WIDTH
+
+    private fun removeScrollableWidget() {
+        this.widgetInsideScrollableLayout?.let {
+            removeWidget(widgetInsideScrollableLayout!!)
+            widgetInsideScrollableLayout = null
+        }
+    }
+
+    private fun addScrollableWidget(x: Int, y: Int) {
+        val widgetWidth = phoneItemDisplayWidth - scrollbarReserve
+        val content = LinearLayout.vertical().spacing(2)
+        content.addChild(
+            StringWidget(
+                Component.translatable("debug"),
+                this.font
+            ).also { it.setMaxWidth(widgetWidth) })
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test")) { btn -> }.width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        content.addChild(
+            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+        )
+        val scrollableLayout =
+            ScrollableLayout(
+                Minecraft.getInstance(),
+                content,
+                phoneItemDisplayHeight,
+                ScrollableLayout.ReserveStrategy.RIGHT
+            )
+        scrollableLayout.x = x
+        scrollableLayout.y = y
+        scrollableLayout.arrangeElements()
+        scrollableLayout.visitChildren {
+            // We know for sure that it is AbstractContainerWidget if it exists
+            if (it is AbstractContainerWidget) {
+                this.addRenderableWidget(it)
+                this.widgetInsideScrollableLayout = it
+            }
+        }
+    }
 
     private fun renderScreen(graphics: GuiGraphicsExtractor, x: Int, y: Int, phoneColor: Int) {
         val phoneOn = phoneItemStack[PlexisSmartphonesDataComponents.PHONE_ON_OFF]!!
         if (phoneOn) {
-            //TODO: Add on screen rendering
+            if (this.widgetInsideScrollableLayout == null) addScrollableWidget(x, y)
         } else {
+            //TODO: look if possible to optimize this check here
+            removeScrollableWidget()
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 PHONE_GUI_SCREEN_OFF_TEXTURE,
@@ -98,26 +213,10 @@ open class PhoneScreen(
         }
     }
 
-    //Is rendered BEFORE the rest of extractBackgorund
-    override fun extractTransparentBackground(graphics: GuiGraphicsExtractor) {
-        // get middle of screen
-        val x = (this.width - phoneItemBackgroundWidth) / 2
-        val y = (this.height - phoneItemBackgroundHeight) / 2
-        // Only darken the background for the screen GUI
-//        graphics.fillGradient(
-//            x, y,
-//            x + phoneItemBackgroundWidth, y + phoneItemBackgroundHeight,
-//            -1072689136, -804253680
-//        )
-        graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
-            PHONE_GUI_BACKGROUND_TEXTURE,
-            x, y,
-            0f, 0f,
-            phoneItemBackgroundWidth, phoneItemBackgroundHeight,
-            textureWidth, textureHeight,
-            phoneColor
-        )
+    override fun resize(width: Int, height: Int) {
+        super.resize(width, height)
+        //Force rebuilding of Scrollable Widget
+        this.widgetInsideScrollableLayout = null
     }
 
     override fun isInGameUi(): Boolean {
