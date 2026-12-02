@@ -93,6 +93,11 @@ class PhoneItem : Item {
     }
 
     companion object {
+        /**
+         *  Get the phone profile of an itemStack. Only works if associated item is PhoneItem.
+         *  If the DataComponent of phone_profile exists, it will return it. If it is null, it will return
+         *  the empty PhoneProfile Singleton. [de.kobyakov.vads_smartphones.util.phone.PhoneProfile.Companion.empty]
+         */
         @JvmStatic
         fun phoneProfile(stack: ItemStack, player: Player?): PhoneProfile {
             if (stack.has(PHONE_PROFILE)) {
@@ -112,8 +117,14 @@ class PhoneItem : Item {
             }
         }
 
+        /**
+         *  Pass in an itemStack. If it has a PhoneItem associated to it, it will turn it on.
+         */
         @JvmStatic
         fun turnOn(itemStack: ItemStack, level: Level) {
+            // Validate that ItemStack even has a phone
+            if (!itemStack.hasPhoneItem()) return
+            // Validate that phone can be operated (has juice)
             if (itemStack.get(PHONE_OUT_OF_CHARGE) == true) return
 
             itemStack.set(PHONE_ON_OFF, true)
@@ -128,8 +139,14 @@ class PhoneItem : Item {
             //
         }
 
+        /**
+         *  Pass in an itemStack. If it has a PhoneItem associated to it, it will turn it off.
+         */
         @JvmStatic
         fun turnOff(itemStack: ItemStack, level: Level) {
+            // Validate that ItemStack even has a phone
+            if (!itemStack.hasPhoneItem()) return
+            // Validate that phone can be operated (has juice)
             if (itemStack.get(PHONE_OUT_OF_CHARGE) == true) return
 
             itemStack.set(PHONE_ON_OFF, false)
@@ -142,12 +159,22 @@ class PhoneItem : Item {
     }
 }
 
-//Syntactic sugar extension functions
-//Checks if item is a phone and returns null if it is not a phone, else return true if on, false if not.
+/**
+ * Extension function on ItemStack.
+ * If the ItemStack has the DataComponent "vads_smartphones.phone_on_off_status", it returns its value. Else return null.
+ */
 fun ItemStack.isPhoneOn(): Boolean? {
     if (this.item is PhoneItem) {
         //If it is phone but SOMEHOW it is null (which should not happen), return false to init anyway
-        return this[PHONE_ON_OFF] ?: false
+        return this[PHONE_ON_OFF]
     }
     return null
+}
+
+/**
+ * Extension function on ItemStack.
+ * Ensures that the ItemStack even HAS a PhoneItem associated to it
+ */
+fun ItemStack.hasPhoneItem(): Boolean {
+    return this.item is PhoneItem
 }

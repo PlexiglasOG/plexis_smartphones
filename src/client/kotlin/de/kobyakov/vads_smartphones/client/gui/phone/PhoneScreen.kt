@@ -1,13 +1,17 @@
 package de.kobyakov.vads_smartphones.client.gui.phone
 
 import de.kobyakov.vads_smartphones.VadsSmartphones
+import de.kobyakov.vads_smartphones.client.gui.layout.CustomizableScrollableLayout
 import de.kobyakov.vads_smartphones.data.VadsSmartphonesDataComponents
 import de.kobyakov.vads_smartphones.items.phone.PhoneItem
 import de.kobyakov.vads_smartphones.util.phone.PhoneProfile
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.components.*
+import net.minecraft.client.gui.components.AbstractContainerWidget
+import net.minecraft.client.gui.components.Button
+import net.minecraft.client.gui.components.Renderable
+import net.minecraft.client.gui.components.StringWidget
 import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
@@ -174,13 +178,21 @@ open class PhoneScreen(
         content.addChild(
             Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
         )
-        val scrollableLayout =
-            ScrollableLayout(
-                Minecraft.getInstance(),
-                content,
-                phoneItemDisplayHeight,
-                ScrollableLayout.ReserveStrategy.RIGHT
-            )
+        val scrollableLayout = CustomizableScrollableLayout.builder()
+            .minecraft(Minecraft.getInstance())
+            .content(content)
+            .maxHeight(phoneItemDisplayHeight)
+            .reserveStrategy(CustomizableScrollableLayout.ReserveStrategy.RIGHT)
+            .scrollbarSpacing(2)
+            .backgroundTexture(PHONE_GUI_SCREEN_OFF_TEXTURE)
+            .build()
+//        val scrollableLayout =
+//            ScrollableLayout(
+//                Minecraft.getInstance(),
+//                content,
+//                phoneItemDisplayHeight,
+//                ScrollableLayout.ReserveStrategy.RIGHT
+//            )
         scrollableLayout.x = x
         scrollableLayout.y = y
         scrollableLayout.arrangeElements()
