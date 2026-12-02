@@ -2,6 +2,7 @@ package de.kobyakov.vads_smartphones.client.gui.phone
 
 import de.kobyakov.vads_smartphones.VadsSmartphones
 import de.kobyakov.vads_smartphones.client.gui.layout.CustomizableScrollableLayout
+import de.kobyakov.vads_smartphones.client.gui.widget.scroll.ScrollbarSettingsUtils
 import de.kobyakov.vads_smartphones.data.VadsSmartphonesDataComponents
 import de.kobyakov.vads_smartphones.items.phone.PhoneItem
 import de.kobyakov.vads_smartphones.util.phone.PhoneProfile
@@ -125,14 +126,6 @@ open class PhoneScreen(
     //Keep a reference to the scrollable widget (might help=
     private var widgetInsideScrollableLayout: AbstractContainerWidget? = null
 
-    //TODO: Make configurable
-    //From ScrollableLayout.class
-    private val DEFAULT_SCROLLBAR_SPACING = 4
-
-    //From AbstractScrollArea
-    private val DEFAULT_SCROLLBAT_WIDTH = 6
-    private val scrollbarReserve = DEFAULT_SCROLLBAR_SPACING + DEFAULT_SCROLLBAT_WIDTH
-
     private fun removeScrollableWidget() {
         this.widgetInsideScrollableLayout?.let {
             removeWidget(widgetInsideScrollableLayout!!)
@@ -141,7 +134,7 @@ open class PhoneScreen(
     }
 
     private fun addScrollableWidget(x: Int, y: Int) {
-        val widgetWidth = phoneItemDisplayWidth - scrollbarReserve
+        val widgetWidth = phoneItemDisplayWidth
         val content = LinearLayout.vertical().spacing(2)
         content.addChild(
             StringWidget(
@@ -182,19 +175,20 @@ open class PhoneScreen(
             .minecraft(Minecraft.getInstance())
             .content(content)
             .maxHeight(phoneItemDisplayHeight)
-            .reserveStrategy(CustomizableScrollableLayout.ReserveStrategy.RIGHT)
+            .maxWidth(phoneItemDisplayWidth)
+            .reserveStrategy(CustomizableScrollableLayout.ReserveStrategy.BOTH)
             .scrollbarSpacing(2)
-            .backgroundTexture(PHONE_GUI_SCREEN_OFF_TEXTURE)
+            .scrollbarSettings(
+                ScrollbarSettingsUtils.settingsWithDefaultScroller(
+                    2,
+                    32,
+                    10,
+                    true
+                )
+            )
+            //.backgroundTexture(PHONE_GUI_SCREEN_OFF_TEXTURE)
             .build()
-//        val scrollableLayout =
-//            ScrollableLayout(
-//                Minecraft.getInstance(),
-//                content,
-//                phoneItemDisplayHeight,
-//                ScrollableLayout.ReserveStrategy.RIGHT
-//            )
-        scrollableLayout.x = x
-        scrollableLayout.y = y
+            .positionedAt(x, y)
         scrollableLayout.arrangeElements()
         scrollableLayout.visitChildren {
             // We know for sure that it is AbstractContainerWidget if it exists

@@ -1,4 +1,4 @@
-package de.kobyakov.vads_smartphones.client;
+package de.kobyakov.vads_smartphones.client.gui.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;

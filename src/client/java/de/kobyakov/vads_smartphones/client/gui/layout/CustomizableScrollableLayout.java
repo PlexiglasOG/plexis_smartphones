@@ -1,6 +1,6 @@
 package de.kobyakov.vads_smartphones.client.gui.layout;
 
-import de.kobyakov.vads_smartphones.client.TextureUtils;
+import de.kobyakov.vads_smartphones.client.gui.texture.TextureUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,8 @@ public class CustomizableScrollableLayout implements Layout {
     private int maxWidth;
     private int minHeight;
     private int maxHeight;
+    private final boolean autoconfigureWidth;
+    private final ScrollbarAlignment scrollbarAlignment;
 
     private CustomizableScrollableLayout(
             @NotNull final Minecraft minecraft,
@@ -45,9 +48,12 @@ public class CustomizableScrollableLayout implements Layout {
             final Integer scrollbarSpacing,
             final Component message, ReserveStrategy reserveStrategy,
             final int maxHeight,
-            final int maxWidth
+            final int maxWidth,
+            final Integer scrollRate, boolean autoconfigureWidth, ScrollbarAlignment scrollbarAlignment
     ) {
         this.scrollbarSpacing = scrollbarSpacing == null ? 0 : scrollbarSpacing;
+        this.autoconfigureWidth = autoconfigureWidth;
+        this.scrollbarAlignment = scrollbarAlignment;
         if (backgroundTexture != null) {
             this.setBackgroundTexture(backgroundTexture);
         }
@@ -60,10 +66,15 @@ public class CustomizableScrollableLayout implements Layout {
                 maxWidth,
                 maxHeight,
                 // Ensure a default setting
-                scrollbarSettings == null ? AbstractScrollArea.defaultSettings(10) : scrollbarSettings,
-                backgroundTexture,
+                scrollbarSettings == null ? AbstractScrollArea.defaultSettings(scrollRate == null ? 10 : scrollRate) : scrollbarSettings,
                 message
         );
+    }
+
+    public CustomizableScrollableLayout positionedAt(final int x, final int y) {
+        this.setX(x);
+        this.setY(y);
+        return this;
     }
 
     public void setBackgroundTexture(@NotNull final Identifier textureId) {
@@ -95,15 +106,31 @@ public class CustomizableScrollableLayout implements Layout {
     @Override
     public void arrangeElements() {
         this.content.arrangeElements();
-        int contentWidth = this.content.getWidth();
 
+        // Depending on where we put the padding, this will change how much the widget can take up
         int scrollbarReserve = switch (this.reserveStrategy) {
             case LEFT, RIGHT -> this.container.scrollbarReserve();
             case BOTH -> this.container.scrollbarReserve() * 2;
             case NONE -> 0;
         };
 
-        this.container.setWidth(Math.max(contentWidth, this.minWidth) + scrollbarReserve);
+        // Autoconfigure if maxWidth is set. Enforce the ScrollbarReserve
+        if (this.autoconfigureWidth) {
+            this.content.visitWidgets(
+                    widget -> {
+                        if (widget.getWidth() + scrollbarReserve > maxWidth) {
+                            widget.setWidth(widget.getWidth() - scrollbarReserve);
+                        }
+                    }
+            );
+        }
+        int contentWidth = this.content.getWidth();
+
+        this.container.setWidth(Math.min(
+                //This is the content out layout takes up. If autoconfigure is on, this would be at most maxWidth
+                Math.max(contentWidth, this.minWidth) + scrollbarReserve,
+                this.maxWidth)
+        );
         this.container.setHeight(Math.clamp(this.container.getHeight(), this.minHeight, this.maxHeight));
         this.container.refreshChildren();
         this.container.refreshScrollAmount();
@@ -174,7 +201,6 @@ public class CustomizableScrollableLayout implements Layout {
                 final int width,
                 final int height,
                 final AbstractScrollArea.ScrollbarSettings scrollbarSettings,
-                @Nullable final Identifier backgroundImageTexture,
                 final Component message
         ) {
             super(0, 0, width, height, message, scrollbarSettings);
@@ -219,6 +245,20 @@ public class CustomizableScrollableLayout implements Layout {
         }
 
         @Override
+        protected int scrollBarX() {
+            if (CustomizableScrollableLayout.this.scrollbarAlignment.equals(ScrollbarAlignment.RIGHT)) {
+                // Align outselves so that we would render the scroller exactly to the end of the frame
+                return this.getRight() - this.scrollbarWidth();
+            } else if (CustomizableScrollableLayout.this.scrollbarAlignment.equals(ScrollbarAlignment.LEFT)) {
+                // If left, we can just use x, as graphics render to the right
+                return this.getX();
+            } else {
+                // In unknown cases, just let the super do it :)
+                return super.scrollBarX();
+            }
+        }
+
+        @Override
         public ScreenRectangle getBorderForArrowNavigation(final ScreenDirection opposite) {
             GuiEventListener focused = this.getFocused();
             return focused != null
@@ -226,6 +266,7 @@ public class CustomizableScrollableLayout implements Layout {
                     : new ScreenRectangle(this.getX(), this.getY(), this.width, this.contentHeight()).getBorder(opposite);
         }
 
+        //copied from ScrollableLayout.java
         @Override
         public void setFocused(final @org.jspecify.annotations.Nullable GuiEventListener focused) {
             super.setFocused(focused);
@@ -271,7 +312,7 @@ public class CustomizableScrollableLayout implements Layout {
         }
 
         @Override
-        public List<? extends GuiEventListener> children() {
+        public @NonNull List<? extends GuiEventListener> children() {
             return this.children;
         }
 
@@ -280,6 +321,10 @@ public class CustomizableScrollableLayout implements Layout {
         }
     }
 
+    /**
+     * Enum used for creation of CustomizableScrollableLayout. Allows to add padding/reserve between ScrollBar and Content.
+     * Also includes option on left side, so more of a padding there.
+     */
     public enum ReserveStrategy {
         RIGHT,
         LEFT,
@@ -287,11 +332,21 @@ public class CustomizableScrollableLayout implements Layout {
         NONE
     }
 
+    /**
+     * Enum used to place the scrollbar on either side of a scrollable content pane
+     */
+    public enum ScrollbarAlignment {
+        RIGHT,
+        LEFT
+    }
+
     public static CustomizableScrollableLayoutBuilder builder() {
         return new CustomizableScrollableLayoutBuilder();
     }
 
-    //Allow building the CustomizableScrollableLayout only per builder.
+    /**
+     * Builder pattern class for CustomizableScrollableLayout to allow for efficient customization
+     */
     public static class CustomizableScrollableLayoutBuilder {
         private @NotNull Minecraft minecraft;
         private AbstractScrollArea.ScrollbarSettings scrollbarSettings;
@@ -299,9 +354,13 @@ public class CustomizableScrollableLayout implements Layout {
         private @NotNull Layout content;
         private Integer scrollbarSpacing;
         private Component message;
-        private ReserveStrategy reserveStrategy;
+        private ReserveStrategy reserveStrategy = ReserveStrategy.BOTH;
+        private ScrollbarAlignment scrollbarAlignment = ScrollbarAlignment.RIGHT;
         private int maxHeight;
         private int maxWidth;
+        // Default parameter is true
+        private boolean autoconfigureWidth = true;
+        private Integer scrollRate;
 
         CustomizableScrollableLayoutBuilder() {
         }
@@ -336,8 +395,30 @@ public class CustomizableScrollableLayout implements Layout {
             return this;
         }
 
+        /**
+         * If a maxWidth is set, can be used to scale down child widgets to keep the scrollbar reserve (so no overlapping occurs).
+         * true by default
+         */
+        public CustomizableScrollableLayoutBuilder autoconfigureWidth(boolean autoconfigureWidth) {
+            this.autoconfigureWidth = autoconfigureWidth;
+            return this;
+        }
+
+        /**
+         * Reserve Strategy points to where the Content will have the scrollbar width + spacing distance from the scrollbar.
+         * Default is {@code BOTH} (padded on either side). If {@link ScrollbarAlignment} is chosen as {@code LEFT}, choosing {@code LEFT}
+         * is recommended if {@code BOTH} is not wanted.
+         */
         public CustomizableScrollableLayoutBuilder reserveStrategy(ReserveStrategy reserveStrategy) {
             this.reserveStrategy = reserveStrategy;
+            return this;
+        }
+
+        /**
+         * Alignment of the Scrollbar on either side of the Layout container. Default is {@code RIGHT}.
+         */
+        public CustomizableScrollableLayoutBuilder scrollbarAlignment(ScrollbarAlignment scrollbarAlignment) {
+            this.scrollbarAlignment = scrollbarAlignment;
             return this;
         }
 
@@ -351,12 +432,21 @@ public class CustomizableScrollableLayout implements Layout {
             return this;
         }
 
+        /**
+         * Allows customization of the scrollRate for the scrollbar settings. IS OVERRIDEN if
+         * a suitable ScrollbarSettings instance is provided.
+         */
+        public CustomizableScrollableLayoutBuilder scrollRate(Integer scrollRate) {
+            this.scrollRate = scrollRate;
+            return this;
+        }
+
         public CustomizableScrollableLayout build() {
-            return new CustomizableScrollableLayout(this.minecraft, this.scrollbarSettings, this.backgroundTexture, this.content, this.scrollbarSpacing, this.message, this.reserveStrategy, this.maxHeight, this.maxWidth);
+            return new CustomizableScrollableLayout(this.minecraft, this.scrollbarSettings, this.backgroundTexture, this.content, this.scrollbarSpacing, this.message, this.reserveStrategy, this.maxHeight, this.maxWidth, this.scrollRate, this.autoconfigureWidth, this.scrollbarAlignment);
         }
 
         public String toString() {
-            return "CustomizableScrollableLayout.CustomizableScrollableLayoutBuilder(minecraft=" + this.minecraft + ", scrollbarSettings=" + this.scrollbarSettings + ", backgroundTexture=" + this.backgroundTexture + ", content=" + this.content + ", scrollbarSpacing=" + this.scrollbarSpacing + ", message=" + this.message + ", reserveStrategy=" + this.reserveStrategy + ", maxWidth=" + this.maxWidth + ", maxHeight=" + this.maxHeight + ")";
+            return "CustomizableScrollableLayout.CustomizableScrollableLayoutBuilder(minecraft=" + this.minecraft + ", scrollbarSettings=" + this.scrollbarSettings + ", backgroundTexture=" + this.backgroundTexture + ", content=" + this.content + ", scrollbarSpacing=" + this.scrollbarSpacing + ", message=" + this.message + ", reserveStrategy=" + this.reserveStrategy + ", maxWidth=" + this.maxWidth + ", maxHeight=" + this.maxHeight + ", autoconfigureWidth=" + this.autoconfigureWidth + ", scrollbarAlignment=" + this.scrollbarAlignment + ")";
         }
     }
 }
