@@ -186,7 +186,7 @@ open class PhoneScreen(
                     true
                 )
             )
-            //.backgroundTexture(PHONE_GUI_SCREEN_OFF_TEXTURE)
+            //.backgroundTexture(VadsSmartphones.id("textures/gui/frenz.png"))
             .build()
             .positionedAt(x, y)
         scrollableLayout.arrangeElements()

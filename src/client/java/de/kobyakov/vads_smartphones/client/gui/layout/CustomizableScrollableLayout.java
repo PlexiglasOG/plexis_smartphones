@@ -232,6 +232,8 @@ public class CustomizableScrollableLayout implements Layout {
                         0, 0,
                         this.width, this.height,
                         CustomizableScrollableLayout.this.backgroundTextureDimensions[0],
+                        CustomizableScrollableLayout.this.backgroundTextureDimensions[1],
+                        CustomizableScrollableLayout.this.backgroundTextureDimensions[0],
                         CustomizableScrollableLayout.this.backgroundTextureDimensions[1]
                 );
             }
