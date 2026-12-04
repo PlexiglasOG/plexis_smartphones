@@ -71,9 +71,15 @@ public class CustomizableScrollableLayout implements Layout {
         );
     }
 
+    /**
+     * Builder-pattern like method to make setPosition(int x, int y) nicer and cleaner and
+     * return the newly-positioned layout back
+     * @param x x-coordinate on the screen
+     * @param y y-coordinate on the screen
+     * @return reference to the same object, now positioned at specified x and y
+      */
     public CustomizableScrollableLayout positionedAt(final int x, final int y) {
-        this.setX(x);
-        this.setY(y);
+        this.setPosition(x, y);
         return this;
     }
 
@@ -169,12 +175,12 @@ public class CustomizableScrollableLayout implements Layout {
 
     @Override
     public int getWidth() {
-        return 0;
+        return this.container.getWidth();
     }
 
     @Override
     public int getHeight() {
-        return 0;
+        return this.container.getHeight();
     }
 
     @Override
@@ -261,7 +267,7 @@ public class CustomizableScrollableLayout implements Layout {
         }
 
         @Override
-        public ScreenRectangle getBorderForArrowNavigation(final ScreenDirection opposite) {
+        public @NonNull ScreenRectangle getBorderForArrowNavigation(final @NonNull ScreenDirection opposite) {
             GuiEventListener focused = this.getFocused();
             return focused != null
                     ? focused.getBorderForArrowNavigation(opposite)
@@ -310,7 +316,7 @@ public class CustomizableScrollableLayout implements Layout {
         }
 
         @Override
-        protected void updateWidgetNarration(NarrationElementOutput output) {
+        protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
         }
 
         @Override

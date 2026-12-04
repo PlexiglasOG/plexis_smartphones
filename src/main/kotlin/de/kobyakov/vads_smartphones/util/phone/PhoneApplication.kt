@@ -11,7 +11,6 @@ import net.minecraft.network.codec.StreamCodec
  * Interface used as a standard to make working with Apps easier
  */
 interface PhoneApplication {
-
     companion object {
         val CODEC: Codec<PhoneApplication> = PHONE_APPLICATION_REGISTRY.byNameCodec()
 

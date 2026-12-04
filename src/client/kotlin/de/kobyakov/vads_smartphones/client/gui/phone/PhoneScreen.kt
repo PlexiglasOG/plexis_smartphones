@@ -1,11 +1,12 @@
 package de.kobyakov.vads_smartphones.client.gui.phone
 
 import de.kobyakov.vads_smartphones.VadsSmartphones
-import de.kobyakov.vads_smartphones.client.gui.layout.CustomizableScrollableLayout
-import de.kobyakov.vads_smartphones.client.gui.widget.scroll.ScrollbarSettingsUtils
+import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry
+import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry.create
 import de.kobyakov.vads_smartphones.data.VadsSmartphonesDataComponents
 import de.kobyakov.vads_smartphones.items.phone.PhoneItem
 import de.kobyakov.vads_smartphones.util.phone.PhoneProfile
+import de.kobyakov.vads_smartphones.util.phone.VadsSmartphonesDefaultPhoneApplications
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.components.AbstractContainerWidget
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.components.StringWidget
+import net.minecraft.client.gui.layouts.Layout
 import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
@@ -56,8 +58,8 @@ open class PhoneScreen(
     protected val phoneItemBackgroundWidth = 100
     protected val phoneItemBackgroundHeight = 200
 
-    //Keep a reference to the scrollable widget. Used to remove the widget when phone turned off
-    private var currentPhoneAppScreenWidget: AbstractContainerWidget? = null
+    //Keep a reference to the rendered widgets. Used to remove the widgets when phone turned off
+    private var currentPhoneAppScreenWidgets: MutableList<AbstractContainerWidget?>? = null
 
     override fun init() {
         super.init()
@@ -127,75 +129,70 @@ open class PhoneScreen(
      *  Remove the widget rendered if the phone is on. Used for turning off the phone :)
      */
     private fun removeCurrentPhoneScreenWidget() {
-        this.currentPhoneAppScreenWidget?.let {
-            removeWidget(currentPhoneAppScreenWidget!!)
-            currentPhoneAppScreenWidget = null
+        this.currentPhoneAppScreenWidgets?.forEach {
+            removeWidget(it!!)
         }
+        this.currentPhoneAppScreenWidgets = null
     }
 
     //TODO: Change this
     private fun addScrollableWidget(x: Int, y: Int) {
-        val widgetWidth = phoneItemDisplayWidth
+        //Ensure the list exists
+        if (this.currentPhoneAppScreenWidgets == null) {
+            this.currentPhoneAppScreenWidgets = ArrayList()
+        }
+        val layoutFactory =
+            VadsSmarphonesClientPhoneApplicationRegistry.getFactoryMethod(VadsSmartphonesDefaultPhoneApplications.HOME_SCREEN)
+
         val content = LinearLayout.vertical().spacing(2)
         content.addChild(
             StringWidget(
                 Component.translatable("debug"),
                 this.font
-            ).also { it.setMaxWidth(widgetWidth) })
+            ).also { it.setMaxWidth(phoneItemDisplayWidth) })
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test")) { btn -> }.width(widgetWidth).build()
+            Button.builder(Component.translatable("test")) { btn -> }.width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
         content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
         )
-        val scrollableLayout = CustomizableScrollableLayout.builder()
-            .minecraft(Minecraft.getInstance())
-            .content(content)
-            .maxHeight(phoneItemDisplayHeight)
-            .maxWidth(phoneItemDisplayWidth)
-            .reserveStrategy(CustomizableScrollableLayout.ReserveStrategy.BOTH)
-            .scrollbarSpacing(2)
-            .scrollbarSettings(
-                ScrollbarSettingsUtils.settingsWithDefaultScroller(
-                    2,
-                    32,
-                    10,
-                    true
-                )
-            )
-            //.backgroundTexture(VadsSmartphones.id("textures/gui/frenz.png"))
-            .build()
-            .positionedAt(x, y)
+
+        val scrollableLayout = layoutFactory!!.create(
+            Minecraft.getInstance(),
+            listOf(content),
+            phoneItemDisplayWidth,
+            phoneItemDisplayHeight
+        ).positionedAt(x, y)
         scrollableLayout.arrangeElements()
         scrollableLayout.visitChildren {
             // We know for sure that it is AbstractContainerWidget if it exists
             if (it is AbstractContainerWidget) {
                 this.addRenderableWidget(it)
-                this.currentPhoneAppScreenWidget = it
+                this.currentPhoneAppScreenWidgets!!.add(it)
             }
         }
     }
@@ -208,7 +205,10 @@ open class PhoneScreen(
             // 1. Check what app/screen is supposed to be here
             // 2. Null checl
             // 3. Render if needed
-            if (this.currentPhoneAppScreenWidget == null) addScrollableWidget(x, y)
+            if (this.currentPhoneAppScreenWidgets == null) {
+                this.currentPhoneAppScreenWidgets = ArrayList()
+                addScrollableWidget(x, y)
+            }
         } else {
             // This will remove any widget if it is shown. Can be nullable, not problem there
             removeCurrentPhoneScreenWidget()
@@ -230,11 +230,16 @@ open class PhoneScreen(
         super.resize(width, height)
         //Force rebuilding of Scrollable Widget
         //Else we will display >1 of the widget --> we don't want that.
-        this.currentPhoneAppScreenWidget = null
+        this.currentPhoneAppScreenWidgets = null
     }
 
     override fun isInGameUi(): Boolean {
         return true
+    }
+
+    private fun Layout.positionedAt(x: Int, y: Int): Layout {
+        this.setPosition(x, y)
+        return this
     }
 
     companion object {
@@ -271,4 +276,60 @@ open class PhoneScreen(
             )
         }
     }
+
+    // This is DEBUG TODO
+    //val widgetWidth = phoneItemDisplayWidth
+    //        val content = LinearLayout.vertical().spacing(2)
+    //        content.addChild(
+    //            StringWidget(
+    //                Component.translatable("debug"),
+    //                this.font
+    //            ).also { it.setMaxWidth(widgetWidth) })
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test")) { btn -> }.width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        content.addChild(
+    //            Button.builder(Component.translatable("test"), { btn -> }).width(widgetWidth).build()
+    //        )
+    //        val scrollableLayout = CustomizableScrollableLayout.builder()
+    //            .minecraft(Minecraft.getInstance())
+    //            .content(content)
+    //            .maxHeight(phoneItemDisplayHeight)
+    //            .maxWidth(phoneItemDisplayWidth)
+    //            .reserveStrategy(CustomizableScrollableLayout.ReserveStrategy.BOTH)
+    //            .scrollbarSpacing(2)
+    //            .scrollbarSettings(
+    //                ScrollbarSettingsUtils.settingsWithDefaultScroller(
+    //                    2,
+    //                    32,
+    //                    10,
+    //                    true
+    //                )
+    //            )
+    //            .build()
+    //            .positionedAt(x, y)
 }

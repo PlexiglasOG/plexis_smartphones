@@ -18,4 +18,9 @@ object VadsSmartphonesDefaultPhoneApplications {
     fun initialize() {
         LOGGER.info("Registering Default Phone Applications for $MOD_ID")
     }
+
+    // Marker class, just for implementation. Maybe extended further on
+    class DefaultPhoneApplication : PhoneApplication {
+        internal constructor()
+    }
 }
