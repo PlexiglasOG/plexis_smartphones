@@ -49,8 +49,9 @@ open class PhoneScreen(
 
     // Item Screen / Display
     // We need to retain the 1:2 ratio of the phone
-    protected val phoneItemDisplayWidth = 94
-    protected val phoneItemDisplayHeight = 188
+    // Can be NOT protected, as it is val. May be useful for some suppliers
+    val phoneItemDisplayWidth = 94
+    val phoneItemDisplayHeight = 188
 
     // Item Background
     protected val phoneItemBackgroundWidth = 100
@@ -142,6 +143,8 @@ open class PhoneScreen(
         val layoutFactory =
             VadsSmarphonesClientPhoneApplicationRegistry.getFactoryMethod(VadsSmartphonesDefaultPhoneApplications.HOME_SCREEN)
 
+        // Make it work the following way:
+        // val layoutElements = layoutElementFactory(this)
         val content = homeScreenContent(phoneItemBackgroundWidth, this.font)
 
         val scrollableLayout = layoutFactory!!.create(

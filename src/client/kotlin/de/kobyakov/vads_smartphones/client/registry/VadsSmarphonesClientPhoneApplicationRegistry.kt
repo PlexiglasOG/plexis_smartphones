@@ -22,6 +22,7 @@ object VadsSmarphonesClientPhoneApplicationRegistry {
     fun register(
         entry: PhoneApplication,
         factory: (minecraft: Minecraft?, layoutElements: List<LayoutElement>?, maxWidth: Int?, maxHeight: Int?) -> Layout
+        //TODO: Add LayoutElementsFactory with PhoneScreen -> List<LayoutElement>?
     ) {
         if (!VadsSmartphonesRegistries.PHONE_APPLICATION_REGISTRY.contains(entry)) {
             throw IllegalStateException("The application instance must be registered.")
