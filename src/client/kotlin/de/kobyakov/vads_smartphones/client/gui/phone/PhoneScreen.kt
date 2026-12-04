@@ -1,6 +1,7 @@
 package de.kobyakov.vads_smartphones.client.gui.phone
 
 import de.kobyakov.vads_smartphones.VadsSmartphones
+import de.kobyakov.vads_smartphones.client.gui.phone.applications.homeScreenContent
 import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry
 import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry.create
 import de.kobyakov.vads_smartphones.data.VadsSmartphonesDataComponents
@@ -11,11 +12,8 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractContainerWidget
-import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Renderable
-import net.minecraft.client.gui.components.StringWidget
 import net.minecraft.client.gui.layouts.Layout
-import net.minecraft.client.gui.layouts.LinearLayout
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.RenderPipelines
@@ -144,42 +142,7 @@ open class PhoneScreen(
         val layoutFactory =
             VadsSmarphonesClientPhoneApplicationRegistry.getFactoryMethod(VadsSmartphonesDefaultPhoneApplications.HOME_SCREEN)
 
-        val content = LinearLayout.vertical().spacing(2)
-        content.addChild(
-            StringWidget(
-                Component.translatable("debug"),
-                this.font
-            ).also { it.setMaxWidth(phoneItemDisplayWidth) })
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test")) { btn -> }.width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
-        content.addChild(
-            Button.builder(Component.translatable("test"), { btn -> }).width(phoneItemDisplayWidth).build()
-        )
+        val content = homeScreenContent(phoneItemBackgroundWidth, this.font)
 
         val scrollableLayout = layoutFactory!!.create(
             Minecraft.getInstance(),
