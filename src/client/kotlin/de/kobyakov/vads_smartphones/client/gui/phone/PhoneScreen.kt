@@ -45,6 +45,8 @@ open class PhoneScreen(
     protected val textureHeight = 200
     protected val textureWidth = 100
 
+    //TODO: think about making phones of customizable size / ratio.
+
     // Item Screen / Display
     // We need to retain the 1:2 ratio of the phone
     protected val phoneItemDisplayWidth = 94
@@ -53,6 +55,9 @@ open class PhoneScreen(
     // Item Background
     protected val phoneItemBackgroundWidth = 100
     protected val phoneItemBackgroundHeight = 200
+
+    //Keep a reference to the scrollable widget. Used to remove the widget when phone turned off
+    private var currentPhoneAppScreenWidget: AbstractContainerWidget? = null
 
     override fun init() {
         super.init()
@@ -117,22 +122,18 @@ open class PhoneScreen(
             phoneColor
         )
     }
-    //TODO: Reimplement own version of Scrollable Widget for better customization.
-    // That will probably benefit me way more.
-    // Also:
-    // Write custom renderable widget that is just the image. For Instagram reels of course
-    // Keep the one nullable layout strategy
 
-    //Keep a reference to the scrollable widget (might help=
-    private var widgetInsideScrollableLayout: AbstractContainerWidget? = null
-
-    private fun removeScrollableWidget() {
-        this.widgetInsideScrollableLayout?.let {
-            removeWidget(widgetInsideScrollableLayout!!)
-            widgetInsideScrollableLayout = null
+    /**
+     *  Remove the widget rendered if the phone is on. Used for turning off the phone :)
+     */
+    private fun removeCurrentPhoneScreenWidget() {
+        this.currentPhoneAppScreenWidget?.let {
+            removeWidget(currentPhoneAppScreenWidget!!)
+            currentPhoneAppScreenWidget = null
         }
     }
 
+    //TODO: Change this
     private fun addScrollableWidget(x: Int, y: Int) {
         val widgetWidth = phoneItemDisplayWidth
         val content = LinearLayout.vertical().spacing(2)
@@ -194,7 +195,7 @@ open class PhoneScreen(
             // We know for sure that it is AbstractContainerWidget if it exists
             if (it is AbstractContainerWidget) {
                 this.addRenderableWidget(it)
-                this.widgetInsideScrollableLayout = it
+                this.currentPhoneAppScreenWidget = it
             }
         }
     }
@@ -202,10 +203,16 @@ open class PhoneScreen(
     private fun renderScreen(graphics: GuiGraphicsExtractor, x: Int, y: Int, phoneColor: Int) {
         val phoneOn = phoneItemStack[VadsSmartphonesDataComponents.PHONE_ON_OFF]!!
         if (phoneOn) {
-            if (this.widgetInsideScrollableLayout == null) addScrollableWidget(x, y)
+            //TODO: change to dynamically respond to specific apps.
+            // So flow:
+            // 1. Check what app/screen is supposed to be here
+            // 2. Null checl
+            // 3. Render if needed
+            if (this.currentPhoneAppScreenWidget == null) addScrollableWidget(x, y)
         } else {
-            //TODO: look if possible to optimize this check here
-            removeScrollableWidget()
+            // This will remove any widget if it is shown. Can be nullable, not problem there
+            removeCurrentPhoneScreenWidget()
+            // Show turned off screen
             graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 PHONE_GUI_SCREEN_OFF_TEXTURE,
@@ -222,7 +229,8 @@ open class PhoneScreen(
     override fun resize(width: Int, height: Int) {
         super.resize(width, height)
         //Force rebuilding of Scrollable Widget
-        this.widgetInsideScrollableLayout = null
+        //Else we will display >1 of the widget --> we don't want that.
+        this.currentPhoneAppScreenWidget = null
     }
 
     override fun isInGameUi(): Boolean {
@@ -238,7 +246,7 @@ open class PhoneScreen(
             )
         }
 
-        private val DEBUG_DISPLAY_TEXTURE = VadsSmartphones.id("textures/gui/phone_gui_screen.png")
+        private val DEBUG_DISPLAY_TEXTURE = VadsSmartphones.id("textures/gui/debug_phone_gui_screen.png")
         private val PHONE_GUI_BACKGROUND_TEXTURE = VadsSmartphones.id("textures/gui/phone_background_colorless.png")
         private val PHONE_GUI_CORNERS_TEXTURE =
             VadsSmartphones.id("textures/gui/phone_foreground_corners_colorless.png")
