@@ -1,6 +1,7 @@
 package de.kobyakov.vads_smartphones.client.gui.layout;
 
 import de.kobyakov.vads_smartphones.client.gui.texture.TextureUtils;
+import de.kobyakov.vads_smartphones.client.gui.widget.background.BackgroundImageCompatible;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractContainerWidget;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 
-public class CustomizableScrollableLayout implements Layout {
+public class CustomizableScrollableLayout implements Layout, BackgroundImageCompatible {
 
     @Nullable
     private Identifier backgroundTexture;
@@ -55,7 +56,7 @@ public class CustomizableScrollableLayout implements Layout {
         this.autoconfigureWidth = autoconfigureWidth;
         this.scrollbarAlignment = scrollbarAlignment;
         if (backgroundTexture != null) {
-            this.setBackgroundTexture(backgroundTexture);
+            this.setBackground(backgroundTexture);
         }
         this.content = content;
         this.reserveStrategy = reserveStrategy;
@@ -74,16 +75,18 @@ public class CustomizableScrollableLayout implements Layout {
     /**
      * Builder-pattern like method to make setPosition(int x, int y) nicer and cleaner and
      * return the newly-positioned layout back
+     *
      * @param x x-coordinate on the screen
      * @param y y-coordinate on the screen
      * @return reference to the same object, now positioned at specified x and y
-      */
+     */
     public CustomizableScrollableLayout positionedAt(final int x, final int y) {
         this.setPosition(x, y);
         return this;
     }
 
-    public void setBackgroundTexture(@NotNull final Identifier textureId) {
+    @Override
+    public void setBackground(@NotNull final Identifier textureId) {
         this.backgroundTexture = textureId;
         this.backgroundTextureDimensions = TextureUtils.getTextureSize(textureId);
     }

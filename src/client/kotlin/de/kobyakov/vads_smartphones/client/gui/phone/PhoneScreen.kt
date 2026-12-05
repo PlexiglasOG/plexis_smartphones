@@ -1,17 +1,18 @@
 package de.kobyakov.vads_smartphones.client.gui.phone
 
 import de.kobyakov.vads_smartphones.VadsSmartphones
-import de.kobyakov.vads_smartphones.client.gui.phone.applications.homeScreenContent
-import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry
-import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry.create
+import de.kobyakov.vads_smartphones.client.registry.VadsSmartphonesClientPhoneApplicationRegistry
+import de.kobyakov.vads_smartphones.client.util.PhoneApplicationFactoryAndSupplierHolder
+import de.kobyakov.vads_smartphones.client.util.PhoneApplicationFactoryAndSupplierHolder.Companion.construct
+import de.kobyakov.vads_smartphones.client.util.PhoneApplicationFactoryAndSupplierHolder.Companion.get
 import de.kobyakov.vads_smartphones.data.VadsSmartphonesDataComponents
 import de.kobyakov.vads_smartphones.items.phone.PhoneItem
 import de.kobyakov.vads_smartphones.util.phone.PhoneProfile
-import de.kobyakov.vads_smartphones.util.phone.VadsSmartphonesDefaultPhoneApplications
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.AbstractContainerWidget
+import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Renderable
 import net.minecraft.client.gui.layouts.Layout
 import net.minecraft.client.gui.screens.Screen
@@ -31,9 +32,9 @@ open class PhoneScreen(
         require(phoneItemStack.item is PhoneItem)
     }
 
-    private val phoneColor: Int =
     // Convert the Color, which is rbg, to ARGB with "bitwise and" and "bitwise or". The and is used for cleaning any Alpha values that sneaked in,
-        //the or to enforce a fully opaque color. Provide a defualt white color as a fallback
+    //the or to enforce a fully opaque color. Provide a defualt white color as a fallback
+    private val phoneColor: Int =
         (0xFF000000.toInt() or ((phoneItemStack[DataComponents.DYED_COLOR]?.rgb ?: 0xFFFFFF) and 0x00FFFFFF.toInt()))
 
     // Force a not-null check (!!), as we assume that a profile is already attached to the phone.
@@ -58,7 +59,7 @@ open class PhoneScreen(
     protected val phoneItemBackgroundHeight = 200
 
     //Keep a reference to the rendered widgets. Used to remove the widgets when phone turned off
-    private var currentPhoneAppScreenWidgets: MutableList<AbstractContainerWidget?>? = null
+    private var currentPhoneAppScreenLayout: Layout? = null
 
     override fun init() {
         super.init()
@@ -82,7 +83,7 @@ open class PhoneScreen(
         renderScreen(graphics, x, y, phoneColor)
     }
 
-    //Is rendered BEFORE the rest of extractBackgorund
+    //Is rendered BEFORE the rest of extractBackground
     override fun extractTransparentBackground(graphics: GuiGraphicsExtractor) {
         // get middle of screen
         val x = (this.width - phoneItemBackgroundWidth) / 2
@@ -100,8 +101,7 @@ open class PhoneScreen(
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-        // TODO: Add Handling if inside a nested Layout / Widget
-        // For examlpe: isInsidePanel(event), custom implementation
+        // TODO: Add custom functionality if applicable
         return super.mouseClicked(event, doubleClick)
     }
 
@@ -128,37 +128,30 @@ open class PhoneScreen(
      *  Remove the widget rendered if the phone is on. Used for turning off the phone :)
      */
     private fun removeCurrentPhoneScreenWidget() {
-        this.currentPhoneAppScreenWidgets?.forEach {
-            removeWidget(it!!)
+        this.currentPhoneAppScreenLayout?.visitChildren {
+            if (it is AbstractWidget) removeWidget(it)
         }
-        this.currentPhoneAppScreenWidgets = null
+        this.currentPhoneAppScreenLayout = null
     }
 
-    //TODO: Change this
     private fun addScrollableWidget(x: Int, y: Int) {
-        //Ensure the list exists
-        if (this.currentPhoneAppScreenWidgets == null) {
-            this.currentPhoneAppScreenWidgets = ArrayList()
-        }
-        val layoutFactory =
-            VadsSmarphonesClientPhoneApplicationRegistry.getFactoryMethod(VadsSmartphonesDefaultPhoneApplications.HOME_SCREEN)
+        // Get out factories for the current application
+        val (layoutFactory, layoutElementsSupplier) = VadsSmartphonesClientPhoneApplicationRegistry.getFactoryAndSupplierMethod(
+            this.profile.currentApplication
+        ) ?: PhoneApplicationFactoryAndSupplierHolder.empty() //Fallback to avoid errors but show something is wrong
 
-        // Make it work the following way:
-        // val layoutElements = layoutElementFactory(this)
-        val content = homeScreenContent(phoneItemBackgroundWidth, this.font)
-
-        val scrollableLayout = layoutFactory!!.create(
+        this.currentPhoneAppScreenLayout = layoutFactory.construct(
             Minecraft.getInstance(),
-            listOf(content),
+            layoutElementsSupplier.get(this),
             phoneItemDisplayWidth,
             phoneItemDisplayHeight
         ).positionedAt(x, y)
-        scrollableLayout.arrangeElements()
-        scrollableLayout.visitChildren {
+        // Prepare the inner workings
+        this.currentPhoneAppScreenLayout?.arrangeElements()
+        this.currentPhoneAppScreenLayout?.visitChildren {
             // We know for sure that it is AbstractContainerWidget if it exists
             if (it is AbstractContainerWidget) {
                 this.addRenderableWidget(it)
-                this.currentPhoneAppScreenWidgets!!.add(it)
             }
         }
     }
@@ -166,13 +159,7 @@ open class PhoneScreen(
     private fun renderScreen(graphics: GuiGraphicsExtractor, x: Int, y: Int, phoneColor: Int) {
         val phoneOn = phoneItemStack[VadsSmartphonesDataComponents.PHONE_ON_OFF]!!
         if (phoneOn) {
-            //TODO: change to dynamically respond to specific apps.
-            // So flow:
-            // 1. Check what app/screen is supposed to be here
-            // 2. Null checl
-            // 3. Render if needed
-            if (this.currentPhoneAppScreenWidgets == null) {
-                this.currentPhoneAppScreenWidgets = ArrayList()
+            if (this.currentPhoneAppScreenLayout == null) {
                 addScrollableWidget(x, y)
             }
         } else {
@@ -196,7 +183,7 @@ open class PhoneScreen(
         super.resize(width, height)
         //Force rebuilding of Scrollable Widget
         //Else we will display >1 of the widget --> we don't want that.
-        this.currentPhoneAppScreenWidgets = null
+        removeCurrentPhoneScreenWidget()
     }
 
     override fun isInGameUi(): Boolean {

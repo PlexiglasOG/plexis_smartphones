@@ -4,7 +4,7 @@ import de.kobyakov.vads_smartphones.VadsSmartphones.LOGGER
 import de.kobyakov.vads_smartphones.VadsSmartphones.MOD_ID
 import de.kobyakov.vads_smartphones.client.gui.registerMenuTypes
 import de.kobyakov.vads_smartphones.client.keybind.initializeKeyinds
-import de.kobyakov.vads_smartphones.client.registry.VadsSmarphonesClientPhoneApplicationRegistry
+import de.kobyakov.vads_smartphones.client.registry.VadsSmartphonesClientPhoneApplicationRegistry
 import de.kobyakov.vads_smartphones.data.VadsSmartphonesDataComponents
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback
@@ -34,6 +34,6 @@ object VadsSmartphonesClient : ClientModInitializer {
         initializeKeyinds()
         registerMenuTypes()
         registerTooltips()
-        VadsSmarphonesClientPhoneApplicationRegistry.initialize()
+        VadsSmartphonesClientPhoneApplicationRegistry.initialize()
     }
 }
